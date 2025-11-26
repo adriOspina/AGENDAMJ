@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Clientes registrados</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f5f0ff;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        h2 {
+            color: #6a1b9a;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        /* Tabla moderna */
+        table {
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            background-color: #fff;
+        }
+
+       thead th {
+            background: linear-gradient(90deg, #a87fff, #ff80bf); /* lila a rosa */
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        tbody tr {
+            transition: all 0.3s;
+        }
+
+        tbody tr:hover {
+            background-color: #f3e5f5;
+        }
+
+        .foto {
+            width: 100px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+        }
+
+        /* Botones */
+        .btn-agregar {
+            background-color: #9c27b0;
+            color: white;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .btn-agregar:hover {
+            background-color: #7b1fa2;
+        }
+
+        .btn-editar {
+            background-color: #76599cff;
+            color: white;
+            border-radius: 6px;
+            padding: 5px 12px;
+            margin-right: 5px;
+            transition: 0.3s;
+        }
+        .btn-editar:hover {
+            background-color: #5a1e7cff;
+        }
+
+        .btn-eliminar {
+            background-color: #704f6bff;
+            color: white;
+            border-radius: 6px;
+            padding: 5px 12px;
+            transition: 0.3s;
+        }
+        .btn-eliminar:hover {
+            background-color: #d32f2f;
+        }
+
+        /* Input filtro */
+        #filtro {
+            margin-bottom: 20px;
+            padding: 10px 15px;
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+        }
+        .btn-ficha {
+    background-color: #a87fff;      /* mismo estilo lila/rosa */
+    color: white;
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-weight: bold;
+    border: none;
+    transition: 0.3s;
+}
+
+.btn-ficha:hover {
+    background-color: #8a63e5;
+}
+
+    </style>
+</head>
+
+<body class="container-fluid py-5">
+
+
+    <h2 class="text-center">💜 Clientes Despistados 💜</h2>
+    <div>
+    <a href="{{ url_for('logout') }}" class="btn btn-danger">🚪 Cerrar Sesión</a>
+  </div>
+
+    <div class="text-center mb-4">
+        <a href="/agregar" class="btn btn-agregar">➕ Agregar nuevo cliente</a>
+    </div>
+
+    <input type="text" id="filtro" placeholder="🔍 Filtrar clientes...">
+
+    <div class="table-responsive">
+        <table class="table text-center align-middle" id="tablaClientes">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Foto</th>
+                    <th>Nombre</th>
+                    <th>Marca Tinte</th>
+                    <th>Número Tinte</th>
+                    <th>Color Tinte</th>
+                    <th>Volumen Oxigenta</th>
+                    <th>Descripción</th>
+                    <th>Fecha Registro</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for c in clientes %}
+                <tr>
+                    <td>{{ c.id }}</td>
+
+                    <td>
+                        {% if c.foto %}
+                            <img src="{{ url_for('static', filename='uploads/' ~ c.foto) }}" class="foto" alt="foto cliente">
+                        {% else %}
+                            <span class="text-muted">Sin foto</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ c.nombre }}</td>
+                    <td>{{ c.marca_tinte }}</td>
+                    <td>{{ c.numero_tinte }}</td>
+                    <td>{{ c.color_tinte }}</td>
+                    <td>{{ c.volumen_oxigenta }}</td>
+                    <td>{{ c.descripcion }}</td>
+                    <td>{{ c.fecha_registro }}</td>
+
+                    <td>
+                        <button class="btn-ficha"
+    data-id="{{ c.id }}"
+    data-nombre="{{ c.nombre }}"
+    data-marca="{{ c.marca_tinte }}"
+    data-numero="{{ c.numero_tinte }}"
+    data-color="{{ c.color_tinte }}"
+    data-volumen="{{ c.volumen_oxigenta }}"
+    data-descripcion="{{ c.descripcion }}"
+    data-fecha="{{ c.fecha_registro }}"
+    data-foto="{{ c.foto }}">
+    👁 Ver
+</button>
+
+
+                        <br><br>
+
+                        <a href="/editar/{{ c.id }}" class="btn-editar">Editar</a>
+                        <br><br>
+
+                        <a href="/eliminar/{{ c.id }}" class="btn-eliminar" onclick="return confirm('¿Seguro que deseas eliminar este cliente?');">
+                            Eliminar
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+
+    <!-- ⬇️⬇️⬇️ MODAL DE FICHA ⬇️⬇️⬇️ -->
+    <div class="modal fade" id="modalFicha" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content" style="border-radius: 15px;">
+                
+                <div class="modal-header" style="background: linear-gradient(90deg, #a87fff, #ff80bf); color: white;">
+                    <h5 class="modal-title">Ficha del Cliente</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="text-center mb-3">
+                        <img id="fichaFoto" src="" class="img-fluid rounded" style="max-height: 200px;">
+                    </div>
+
+                    <h4 id="fichaNombre" class="text-center mb-3"></h4>
+
+                    <ul class="list-group">
+                        <li class="list-group-item"><strong>Marca del tinte:</strong> <span id="fichaMarca"></span></li>
+                        <li class="list-group-item"><strong>Número de tinte:</strong> <span id="fichaNumero"></span></li>
+                        <li class="list-group-item"><strong>Color del tinte:</strong> <span id="fichaColor"></span></li>
+                        <li class="list-group-item"><strong>Volumen oxigenta:</strong> <span id="fichaVolumen"></span></li>
+                        <li class="list-group-item"><strong>Descripción:</strong> <span id="fichaDescripcion"></span></li>
+                        <li class="list-group-item"><strong>Fecha de registro:</strong> <span id="fichaFecha"></span></li>
+                    </ul>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Cargamos Bootstrap JS PRIMERO para que luego tus scripts puedan usar "bootstrap". -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- SCRIPT: FILTRO DE BÚSQUEDA -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const inputFiltro = document.getElementById('filtro');
+            const tabla = document.getElementById('tablaClientes').getElementsByTagName('tbody')[0];
+
+            inputFiltro.addEventListener('keyup', function() {
+                const texto = inputFiltro.value.toLowerCase();
+                for (let fila of tabla.rows) {
+                    fila.style.display = fila.textContent.toLowerCase().includes(texto) ? '' : 'none';
+                }
+            });
+        });
+    </script>
+
+    <!-- SCRIPT: MOSTRAR FICHA -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // ahora bootstrap ya está cargado (bundle incluido arriba)
+            const botonesFicha = document.querySelectorAll('.btn-ficha');
+            const modalElem = document.getElementById('modalFicha');
+            const modalFicha = new bootstrap.Modal(modalElem);
+
+            botonesFicha.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.getElementById('fichaNombre').textContent = btn.dataset.nombre || '';
+                    document.getElementById('fichaMarca').textContent = btn.dataset.marca || '';
+                    document.getElementById('fichaNumero').textContent = btn.dataset.numero || '';
+                    document.getElementById('fichaColor').textContent = btn.dataset.color || '';
+                    document.getElementById('fichaVolumen').textContent = btn.dataset.volumen || '';
+                    document.getElementById('fichaDescripcion').textContent = btn.dataset.descripcion || '';
+                    document.getElementById('fichaFecha').textContent = btn.dataset.fecha || '';
+
+                    const foto = btn.dataset.foto;
+                    document.getElementById('fichaFoto').src = foto && foto.trim() !== '' ?
+                        "/static/uploads/" + foto :
+                        "https://via.placeholder.com/300x200?text=Sin+foto";
+
+                    modalFicha.show();
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
